@@ -4,7 +4,7 @@
 
 ## 🌐 Демо
 
-🔗 **[Открыть Mini App](https://nout.github.io/taxi-bot-777)**
+🔗 **[Открыть Mini App](https://psg737.github.io/taxi-bot-777)**
 
 ## 🌟 Особенности
 

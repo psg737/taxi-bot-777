@@ -218,7 +218,7 @@ class TaxiBot:
             return
         
         # Создаем кнопку для открытия Mini App
-        web_app = WebAppInfo(url="https://nout.github.io/taxi-bot-777")
+        web_app = WebAppInfo(url="https://psg737.github.io/taxi-bot-777")
         keyboard = InlineKeyboardMarkup([
             [InlineKeyboardButton("🚖 Открыть карту заказа", web_app=web_app)]
         ])
