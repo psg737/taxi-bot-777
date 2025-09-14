@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Такси Заказ - GitHub Pages</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom CSS -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--tg-theme-hint-color, #999);
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .github-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #24292e;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            text-decoration: none;
+        }
+        
+        .map-container {
+            flex: 1;
+            position: relative;
+            min-height: 300px;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .controls {
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            padding: 15px;
+            border-top: 1px solid var(--tg-theme-hint-color, #999);
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .address-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--tg-theme-hint-color, #999);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        .address-input:focus {
+            outline: none;
+            border-color: var(--tg-theme-button-color, #0088cc);
+        }
+        
+        .button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--tg-theme-button-color, #0088cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+        
+        .btn-secondary {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            color: var(--tg-theme-text-color, #000000);
+            border: 1px solid var(--tg-theme-hint-color, #999);
+        }
+        
+        .btn-success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .route-info {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .route-info.active {
+            display: block;
+        }
+        
+        .route-details {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+        
+        .car-type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .car-type {
+            padding: 10px;
+            text-align: center;
+            border: 2px solid var(--tg-theme-hint-color, #999);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .car-type.selected {
+            border-color: var(--tg-theme-button-color, #0088cc);
+            background-color: var(--tg-theme-button-color, #0088cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+        
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .location-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .location-buttons button {
+            flex: 1;
+        }
+        
+        .github-info {
+            background: linear-gradient(135deg, #24292e, #586069);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .github-info a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚖 Заказ Такси</h1>
+            <a href="https://github.com" class="github-badge" target="_blank">GitHub Pages</a>
+        </div>
+        
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+        
+        <div class="controls">
+            <!-- Статус -->
+            <div id="status" class="status"></div>
+            
+            <!-- Адреса -->
+            <input type="text" id="fromAddress" class="address-input" placeholder="📍 Откуда (введите адрес)">
+            <input type="text" id="toAddress" class="address-input" placeholder="🎯 Куда (введите адрес)">
+            
+            <!-- Кнопки для выбора точек на карте -->
+            <div class="location-buttons">
+                <button class="button btn-secondary" onclick="selectFromLocation()">📍 Выбрать на карте</button>
+                <button class="button btn-secondary" onclick="selectToLocation()">🎯 Выбрать на карте</button>
+            </div>
+            
+            <!-- Информация о маршруте -->
+            <div id="routeInfo" class="route-info">
+                <div class="route-details">
+                    <span>Расстояние:</span>
+                    <span id="distance">-</span>
+                </div>
+                <div class="route-details">
+                    <span>Время в пути:</span>
+                    <span id="duration">-</span>
+                </div>
+                <div class="route-details">
+                    <span>Стоимость:</span>
+                    <span id="price">-</span>
+                </div>
+            </div>
+            
+            <!-- Выбор типа автомобиля -->
+            <div class="car-type-selector">
+                <div class="car-type" data-type="economy" onclick="selectCarType('economy')">
+                    <div>🚗 Эконом</div>
+                    <div style="font-size: 12px;">от 100₽</div>
+                </div>
+                <div class="car-type selected" data-type="business" onclick="selectCarType('business')">
+                    <div>🚙 Бизнес</div>
+                    <div style="font-size: 12px;">от 150₽</div>
+                </div>
+                <div class="car-type" data-type="premium" onclick="selectCarType('premium')">
+                    <div>🚗 Премиум</div>
+                    <div style="font-size: 12px;">от 200₽</div>
+                </div>
+            </div>
+            
+            <!-- Кнопки действий -->
+            <button class="button btn-primary" onclick="calculateRoute()">📐 Рассчитать маршрут</button>
+            <button class="button btn-success" onclick="orderTaxi()" id="orderBtn" disabled>🚖 Заказать такси</button>
+        </div>
+        
+        <div class="github-info">
+            🚀 Хостинг на <a href="https://pages.github.com" target="_blank">GitHub Pages</a> | 
+            🗺️ Карты: <a href="https://openstreetmap.org" target="_blank">OpenStreetMap</a>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="github_app.js"></script>
+</body>
+</html>
